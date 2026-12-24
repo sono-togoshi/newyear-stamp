@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星降る聖夜のクリスマスツリー</title>
+
+  <style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #101d43;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+
+.postcard {
+  position: relative;
+  width: min(100%, 600px);
+  aspect-ratio: 4 / 5;
+  background-image: url("christmas-tree.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 3px solid #d6c58c;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* オーナメントとイルミネーション */
+.overlay {
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  width: 75%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* プレゼントとメッセージ */
+.overlay.presents {
+  top: 0%;
+  left: -5%;
+  width: 110%;
+  height: auto;
+  object-fit: contain;
+}
+  </style>
+</head>
+
+<body>
+  <main class="postcard">
+    <img src="ornaments.png" class="overlay" alt="クリスマスの飾り">
+    <img src="illumination.png" class="overlay" alt="イルミネーション">
+    <img src="presents.png" class="overlay presents" alt="プレゼントとメリークリスマス">
+  </main>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const requestedStep = Number(params.get("step"));
+
+  const step = Number.isInteger(requestedStep) &&
+               requestedStep >= 1 &&
+               requestedStep <= 4
+               ? requestedStep : 1;
+
+  const KEY = "christmas-stamp-progress";
+
+    if (params.get("reset") === "1") {
+    localStorage.removeItem("christmas-stamp-progress");
+    window.location.replace(
+      window.location.pathname + "?step=1"
+    );
+  }
+
+  const ornaments = document.querySelector(
+    'img[src="ornaments.png"]'
+  );
+
+  const illumination = document.querySelector(
+    'img[src="illumination.png"]'
+  );
+
+  const presents = document.querySelector(
+    'img[src="presents.png"]'
+  );
+
+  function updatePostcard(currentStep) {
+    illumination.hidden = currentStep < 2;
+    ornaments.hidden = currentStep < 3;
+    presents.hidden = currentStep < 4;
+  }
+
+  // 現在の進行状況を読み込む
+  const savedStep = Number(localStorage.getItem(KEY)) || 0;
+  const currentStep = Math.max(savedStep, step);
+
+  // 進行状況を保存
+  localStorage.setItem(KEY, currentStep);
+
+  // 絵葉書を更新
+  updatePostcard(currentStep);
+
+  // 別のタブで進行状況が変わったら表示も更新
+  window.addEventListener("storage", function(event) {
+    if (event.key === KEY) {
+      updatePostcard(Number(event.newValue) || 0);
+    }
+  });
+
+  // 別のタブから戻ってきたときも最新状態に更新
+  window.addEventListener("pageshow", function() {
+    const latestStep = Number(localStorage.getItem(KEY)) || 1;
+    updatePostcard(latestStep);
+  });
+
+  // タブが再び表示されたときも最新状態に更新
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden) {
+      const latestStep = Number(localStorage.getItem(KEY)) || 1;
+      updatePostcard(latestStep);
+    }
+  });
+</script>
+</body>
+</html>
+
