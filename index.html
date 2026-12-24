@@ -74,20 +74,19 @@ body {
 
 <script>
   const params = new URLSearchParams(window.location.search);
-  const requestedStep = Number(params.get("step"));
+    const requestedStep = Number(params.get("step"));
 
-  const step = Number.isInteger(requestedStep) &&
+  const step = params.has("step") &&
+               Number.isInteger(requestedStep) &&
                requestedStep >= 1 &&
                requestedStep <= 4
-               ? requestedStep : 1;
+               ? requestedStep : null;
 
   const KEY = "newyear-stamp-progress";
 
-  if (params.get("reset") === "1") {
+   if (params.get("reset") === "1") {
     localStorage.removeItem(KEY);
-    window.location.replace(
-      window.location.pathname + "?step=1"
-    );
+    window.location.replace(window.location.pathname);
   }
 
   const shochikubai = document.querySelector(
@@ -102,40 +101,52 @@ body {
     'img[src="kagami-mochi.png"]'
   );
 
-  function updatePostcard(currentStep) {
-    shochikubai.hidden = currentStep < 2;
-    kadomatsu.hidden = currentStep < 3;
-    kagamiMochi.hidden = currentStep < 4;
+  function updatePostcard(visited) {
+    shochikubai.hidden = !visited.includes(2);
+    kadomatsu.hidden = !visited.includes(3);
+    kagamiMochi.hidden = !visited.includes(4);
   }
 
-  // 現在の進行状況を読み込む
-  const savedStep = Number(localStorage.getItem(KEY)) || 0;
-  const currentStep = Math.max(savedStep, step);
+   // 読み込んだQR番号を記録する
+  function getVisited() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(saved)
+        ? saved.filter(n => Number.isInteger(n) && n >= 1 && n <= 4)
+        : [];
+    } catch {
+      return [];
+    }
+  }
 
-  // 進行状況を保存
-  localStorage.setItem(KEY, currentStep);
+  const visited = getVisited();
+
+  if (step !== null && !visited.includes(step)) {
+    visited.push(step);
+    localStorage.setItem(KEY, JSON.stringify(visited));
+  }
+
+  // 絵葉書を更新
+  updatePostcard(visited);
 
   // 絵葉書を更新
   updatePostcard(currentStep);
 
-  // 別のタブで進行状況が変わったら表示も更新
+   // 別のタブで進行状況が変わったら表示も更新
   window.addEventListener("storage", function(event) {
     if (event.key === KEY) {
-      updatePostcard(Number(event.newValue) || 0);
+      updatePostcard(getVisited());
     }
   });
 
-  // 別のタブから戻ってきたときも最新状態に更新
+    // 別のタブから戻ってきたときも最新状態に更新
   window.addEventListener("pageshow", function() {
-    const latestStep = Number(localStorage.getItem(KEY)) || 1;
-    updatePostcard(latestStep);
+    updatePostcard(getVisited());
   });
-
-  // タブが再び表示されたときも最新状態に更新
+   // タブが再び表示されたときも最新状態に更新
   document.addEventListener("visibilitychange", function() {
     if (!document.hidden) {
-      const latestStep = Number(localStorage.getItem(KEY)) || 1;
-      updatePostcard(latestStep);
+      updatePostcard(getVisited());
     }
   });
 </script>
