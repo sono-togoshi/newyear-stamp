@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>星降る聖夜のクリスマスツリー</title>
+  <title>初春を祝う新年の絵葉書</title>
 
   <style>
 * {
@@ -14,7 +14,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #101d43;
+  background: #172c49;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -25,7 +25,7 @@ body {
   position: relative;
   width: min(100%, 600px);
   aspect-ratio: 4 / 5;
-  background-image: url("christmas-tree.png");
+  background-image: url("fuji.jpeg");
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
@@ -34,7 +34,7 @@ body {
   overflow: hidden;
 }
 
-/* オーナメントとイルミネーション */
+/* 松竹梅・門松 */
 .overlay {
   position: absolute;
   top: 10%;
@@ -44,8 +44,8 @@ body {
   object-fit: contain;
 }
 
-/* プレゼントとメッセージ */
-.overlay.presents {
+/* 鏡餅・お年玉・謹賀新年 */
+.overlay.final-layer {
   top: 0%;
   left: -5%;
   width: 110%;
@@ -57,10 +57,11 @@ body {
 
 <body>
   <main class="postcard">
-    <img src="ornaments.png" class="overlay" alt="クリスマスの飾り">
-    <img src="illumination.png" class="overlay" alt="イルミネーション">
-    <img src="presents.png" class="overlay presents" alt="プレゼントとメリークリスマス">
+    <img src="shochikubai.png" class="overlay" alt="松竹梅">
+    <img src="kadomatsu.png" class="overlay" alt="門松">
+    <img src="kagami-mochi.png" class="overlay final-layer" alt="鏡餅とお年玉と謹賀新年">
   </main>
+
 <script>
   const params = new URLSearchParams(window.location.search);
   const requestedStep = Number(params.get("step"));
@@ -70,31 +71,31 @@ body {
                requestedStep <= 4
                ? requestedStep : 1;
 
-  const KEY = "christmas-stamp-progress";
+  const KEY = "newyear-stamp-progress";
 
-    if (params.get("reset") === "1") {
-    localStorage.removeItem("christmas-stamp-progress");
+  if (params.get("reset") === "1") {
+    localStorage.removeItem(KEY);
     window.location.replace(
       window.location.pathname + "?step=1"
     );
   }
 
-  const ornaments = document.querySelector(
-    'img[src="ornaments.png"]'
+  const shochikubai = document.querySelector(
+    'img[src="shochikubai.png"]'
   );
 
-  const illumination = document.querySelector(
-    'img[src="illumination.png"]'
+  const kadomatsu = document.querySelector(
+    'img[src="kadomatsu.png"]'
   );
 
-  const presents = document.querySelector(
-    'img[src="presents.png"]'
+  const kagamiMochi = document.querySelector(
+    'img[src="kagami-mochi.png"]'
   );
 
   function updatePostcard(currentStep) {
-    illumination.hidden = currentStep < 2;
-    ornaments.hidden = currentStep < 3;
-    presents.hidden = currentStep < 4;
+    shochikubai.hidden = currentStep < 2;
+    kadomatsu.hidden = currentStep < 3;
+    kagamiMochi.hidden = currentStep < 4;
   }
 
   // 現在の進行状況を読み込む
@@ -130,4 +131,3 @@ body {
 </script>
 </body>
 </html>
-
